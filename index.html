@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Recognition AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MediaPipe dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Fingerpose -->
+    <script src="https://cdn.jsdelivr.net/npm/fingerpose@0.1.0/dist/fingerpose.min.js" type="text/javascript"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <header style="position: relative;">
+            <h1>SignScribe <span>AI</span></h1>
+            <p>Real-time Hand Gesture Recognition & Speech Translation</p>
+            <a href="login.html"
+                style="position: absolute; right: 0; top: 0; color: #94a3b8; text-decoration: none; font-weight: 600; padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; transition: all 0.2s;">Logout</a>
+        </header>
+
+        <main class="main-content">
+            <div class="video-section">
+                <div class="camera-container">
+                    <video class="input_video" autoplay playsinline></video>
+                    <canvas class="output_canvas" width="640" height="480"></canvas>
+                    <div id="loading" class="loading-overlay">
+                        <div class="spinner"></div>
+                        <p>Loading Deep Learning Models...</p>
+                        <p style="font-size: 0.8em; margin-top: 10px; color: #94a3b8;">Please allow webcam access</p>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <strong>Supported Gestures:</strong>
+                    <ul>
+                        <li><span class="badge">👋 Hi (Wave)</span> (translates to "ஹாய்" - Hi)</li>
+                        <li><span class="badge">🖐️ Hello (Salute)</span> (translates to "ஹலோ" - Hello)</li>
+                        <li><span class="badge">🙏 Namaste (Prayer)</span> (translates to "நமஸ்தே" - Namaste)</li>
+                        <li><span class="badge">🙌 Thank You</span> (translates to "நன்றி" - Thank You)</li>
+                        <li><span class="badge">👐 Welcome</span> (translates to "நல்வரவு" - Welcome)</li>
+                        <li><span class="badge">✊ Sorry</span> (translates to "மன்னிக்கவும்" - Sorry)</li>
+                        <li><span class="badge">🤲 Please</span> (translates to "தயவுசெய்து" - Please)</li>
+                        <li><span class="badge">🤌 Excuse Me</span> (translates to "என்னை மன்னிக்கவும்" - Excuse Me)</li>
+                        <li><span class="badge">👌 Nice (Ok Sign)</span> (translates to "அருமை" - Nice)</li>
+                        <li><span class="badge">👍 Thumbs Up</span> (translates to "ஆம்" - Yes)</li>
+                        <li><span class="badge">👍 👍 Double Thumbs Up</span> (translates to "மிகவும் நன்று" - Very Good)</li>
+                        <li><span class="badge">🖐️ Open Palm</span> (translates to "ஹலோ" - Hello)</li>
+                        <li><span class="badge">🙏 Double Open Palm</span> (translates to "வணக்கம்" - Vanakkam)</li>
+                        <li><span class="badge">✌️ Victory / V</span> (translates to "அமைதி" - Peace)</li>
+                        <li><span class="badge">✌️ ✌️ Double V</span> (translates to "இரட்டை வெற்றி" - Double Victory)</li>
+                        <li><span class="badge">👎 Thumbs Down</span> (translates to "இல்லை" - No)</li>
+                        <li><span class="badge">👎 👎 Double Thumbs Down</span> (translates to "மிகவும் மோசம்" - Very Bad)</li>
+                        <li><span class="badge">🤟 ILY</span> (translates to "நான் உன்னை நேசிக்கிறேன்" - I Love You)</li>
+                        <li><span class="badge">☝️ Point Up</span> (translates to "அங்கே பார்" - Look There)</li>
+                        <li><span class="badge">☝️ ☝️ Double Point</span> (translates to "அனைவரும் பாருங்கள்" - Look Plural)</li>
+                        <li><span class="badge">🤙 Call Me</span> (translates to "என்னை கூப்பிடு" - Call Me)</li>
+                        <li><span class="badge">✊ Fist</span> (translates to "பிடி" - Hold)</li>
+                        <li><span class="badge">✊ ✊ Double Fist</span> (translates to "வலுவான பிடி" - Strong Hold)</li>
+                        <li><span class="badge">👌 Ok</span> (translates to "சரி" - Okay)</li>
+                        <li><span class="badge">👆 L Sign</span> (translates to "நெருக்கடி" - Loser)</li>
+                        <li><span class="badge">👆 👆 Double L Sign</span> (translates to "பெரிய தோல்வி" - Big Loser)</li>
+                        <li><span class="badge">🤘 Rock On</span> (translates to "சூப்பர்" - Super)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="detection-box">
+                    <h3>Current Gesture Recognized:</h3>
+                    <div id="gestureOutput" class="gesture-display">Waiting...</div>
+                </div>
+
+                <div class="settings-box">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoSpeakToggle" checked>
+                        <span class="slider round"></span>
+                        <span class="label-text">Auto-Speak Text</span>
+                    </label>
+                    <button id="clearBtn" class="secondary-btn">Clear Log</button>
+                </div>
+
+                <div class="sentences-box">
+                    <h3>Conversation Log</h3>
+                    <div id="sentenceLog" class="sentence-log"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
